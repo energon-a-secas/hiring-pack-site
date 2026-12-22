@@ -2,7 +2,7 @@
 
 # Hiring Pack
 
-Turn a Vibe Check scorecard into a hiring summary, resume bullets, follow-up questions, and a reading list.
+Turn interview ratings and the evidence behind them into an editable summary and follow-up questions.
 
 [![Live][badge-site]][url-site]
 [![HTML5][badge-html]][url-html]
@@ -30,7 +30,7 @@ Turn a Vibe Check scorecard into a hiring summary, resume bullets, follow-up que
 
 ## Overview
 
-Hiring Pack takes the six behavioral scores and notes from a [Vibe Check](https://interviews.neorgon.com/) interview and turns them into a decision-ready package: a hiring summary, resume-worthy bullets, targeted follow-up questions, and a suggested reading list. Everything runs in the browser. No signup, no data leaves the page.
+Hiring Pack takes the ratings and evidence from an interview, for example a [Vibe Check](https://interviews.neorgon.com/) session, and writes an editable summary with follow-up questions. It draws no conclusion until something is rated, and it never makes the decision. Everything runs in the browser. No signup, no data leaves the page.
 
 It's the writing step of the **Hiring Toolkit**, a connected flow across Vibe Check, Resume Forge, Character Sheet, and Playbook.
 
@@ -40,10 +40,10 @@ It's the writing step of the **Hiring Toolkit**, a connected flow across Vibe Ch
 
 ## Features
 
-- **Score-to-summary**: six 1–5 sliders map to a written hiring recommendation
-- **Resume bullets**: generates achievement-framed bullets from the interview notes
-- **Follow-up questions**: surfaces the gaps worth probing in the next round
-- **Reading list**: suggests prep material tied to the candidate's weak spots
+- **Nothing rated, nothing concluded**: every category starts at "Not rated" and stays out of the summary until you rate it
+- **Evidence next to each rating**: the summary quotes it, or says that none was written down
+- **Follow-up questions**: for low ratings and for ratings without evidence
+- **Labelled example**: a sample pack shows the format without being mistaken for a real one
 - **Copy & download**: export the full pack as plain text in one click
 
 ---
@@ -70,7 +70,8 @@ hiring-pack-site/
 ├── css/
 │   └── style.css       # All styles
 ├── js/
-│   └── app.js          # Slider wiring, pack generation, copy/download
+│   ├── app.js          # Page wiring, copy/download
+│   └── pack.js         # Pack text: unrated stays unrated
 ├── og-preview.jpg      # 1200×630 social preview
 ├── robots.txt
 ├── sitemap.xml

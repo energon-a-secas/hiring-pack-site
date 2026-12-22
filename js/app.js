@@ -1,158 +1,112 @@
-const CATEGORIES = [
-  { id: 'comm',  name: 'Communication & Clarity',    short: 'Communication' },
-  { id: 'story', name: 'Story Consistency',          short: 'Consistency' },
-  { id: 'tech',  name: 'Technical Credibility',      short: 'Technical' },
-  { id: 'own',   name: 'Ownership & Accountability', short: 'Ownership' },
-  { id: 'solve', name: 'Problem-Solving & Pressure', short: 'Problem-Solving' },
-  { id: 'vibe',  name: 'The Vibe',                   short: 'Vibe' }
-];
+import { CATEGORIES, EXAMPLE, buildPack, packStatus } from './pack.js';
 
-const LABELS = {
-  1: 'Concern', 2: 'Below average', 3: 'Solid', 4: 'Strong', 5: 'Excellent'
-};
+const el = id => document.getElementById(id);
+let sample = false;    // the filled example is on screen
+let edited = false;    // the visitor changed the pack by hand
 
-const FOLLOW_UP = {
-  comm:  'Ask for a recent example of explaining a complex decision to a non-technical stakeholder.',
-  story: 'Revisit a project from earlier in the interview and ask for one new detail.',
-  tech:  'Pick a tool they rated highly and ask about a time it failed in production.',
-  own:   'Ask which decisions in their last project were theirs vs. the team\'s.',
-  solve: 'Present a constraint change mid-problem and watch how they adapt.',
-  vibe:  'Schedule a short casual call with a future teammate to confirm culture fit.'
-};
-
-const READING = {
-  comm:  'Playbook: Writing technical decisions clearly',
-  story: 'Playbook: Telling your career story without exaggeration',
-  tech:  'Agent Lore: Deep-dive prompts for technical interviews',
-  own:   'Playbook: How to scope your real contributions',
-  solve: 'Agent Lore: Structured debugging recipes',
-  vibe:  'Playbook: Remote-team communication habits'
-};
-
-function scoreLabel(n) { return LABELS[n] || 'Solid'; }
-
-function buildPack() {
-  const name = document.getElementById('candidateName').value.trim() || 'Candidate';
-  const role = document.getElementById('role').value.trim() || 'the role';
-  const notes = document.getElementById('notes').value.trim();
-
-  const scores = {};
-  let total = 0;
+function readForm() {
+  const ratings = {};
+  const evidence = {};
   CATEGORIES.forEach(c => {
-    const v = parseInt(document.getElementById(c.id + 'Score').value, 10);
-    scores[c.id] = v;
-    total += v;
+    ratings[c.id] = Number(el(c.id + 'Score').value) || null;
+    evidence[c.id] = el(c.id + 'Evidence').value.trim();
   });
-  const avg = (total / CATEGORIES.length).toFixed(1);
+  return {
+    name: el('candidateName').value.trim(),
+    role: el('role').value.trim(),
+    notes: el('notes').value.trim(),
+    ratings,
+    evidence,
+    sample
+  };
+}
 
-  const strengths = CATEGORIES.filter(c => scores[c.id] >= 4).map(c => `- ${c.name}: ${scoreLabel(scores[c.id])}`);
-  const gaps = CATEGORIES.filter(c => scores[c.id] <= 2).map(c => `- ${c.name}: ${scoreLabel(scores[c.id])}`);
-  const middling = CATEGORIES.filter(c => scores[c.id] === 3).map(c => `- ${c.name}: solid, no red flags`);
+function fillForm(data) {
+  el('candidateName').value = data.name || '';
+  el('role').value = data.role || '';
+  el('notes').value = data.notes || '';
+  CATEGORIES.forEach(c => {
+    el(c.id + 'Score').value = data.ratings?.[c.id] || '';
+    el(c.id + 'Evidence').value = data.evidence?.[c.id] || '';
+  });
+}
 
-  const resumeBullets = [
-    `-${name.replace(/\s+/g, '-').toLowerCase()}-${role.replace(/\s+/g, '-').toLowerCase()}:`,
-    `- Demonstrated ${scoreLabel(scores.comm).toLowerCase()} communication and ${scoreLabel(scores.solve).toLowerCase()} problem-solving in a behavioral interview.`,
-    `- Showed ${scoreLabel(scores.tech).toLowerCase()} technical credibility and ${scoreLabel(scores.own).toLowerCase()} ownership accountability.`,
-    `- ${scores.vibe >= 4 ? 'Strong' : scores.vibe >= 3 ? 'Positive' : 'Mixed'} team-fit signals; recommended ${avg >= 3.5 ? 'move forward' : avg >= 2.5 ? 'proceed with follow-up' : 'additional screening'}.`
-  ];
-
-  const followUps = CATEGORIES.filter(c => scores[c.id] <= 3).map(c => `- ${FOLLOW_UP[c.id]}`);
-  const readingList = CATEGORIES.filter(c => scores[c.id] <= 3).map(c => `- ${READING[c.id]}`);
-
-  const lines = [
-    `# Hiring Pack: ${name}`,
-    `Role: ${role}`,
-    `Average score: ${avg} / 5`,
-    '',
-    '## Snapshot',
-    avg >= 4.0 ? 'Strong overall signal. Move forward with reference checks.' :
-    avg >= 3.0 ? 'Solid candidate with some areas to validate before an offer.' :
-    'Multiple concerns surfaced. Add a focused follow-up round or pass.',
-    ''
-  ];
-
-  if (strengths.length) {
-    lines.push('## Strengths', ...strengths, '');
+function render() {
+  const form = readForm();
+  const pack = buildPack(form);
+  el('sampleBanner').hidden = !sample;
+  el('copyBtn').disabled = !pack;
+  el('downloadBtn').disabled = !pack;
+  // A pack edited by hand is the visitor's text: a later change to the form says so instead of replacing it.
+  if (edited && pack) {
+    el('outputStatus').textContent = 'You edited this pack, so the form no longer changes it. Clear the pack text to build it again.';
+    return;
   }
-  if (gaps.length) {
-    lines.push('## Gaps', ...gaps, '');
-  } else if (middling.length) {
-    lines.push('## Solid areas', ...middling, '');
+  edited = false;
+  el('output').value = pack;
+  el('outputStatus').textContent = packStatus(form);
+}
+
+function showExample() {
+  sample = true;
+  edited = false;
+  fillForm(EXAMPLE);
+  render();
+}
+
+function clearAll() {
+  sample = false;
+  edited = false;
+  fillForm({});
+  render();
+  el('candidateName').focus();
+}
+
+async function copyPack() {
+  const btn = el('copyBtn');
+  try {
+    await navigator.clipboard.writeText(el('output').value);
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  } catch {
+    el('outputStatus').textContent = 'The browser blocked the copy. Select the text and copy it by hand.';
   }
+}
 
-  lines.push('## Suggested resume bullets', ...resumeBullets, '');
+function downloadPack() {
+  const url = URL.createObjectURL(new Blob([el('output').value], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = sample ? 'hiring-pack-example.txt' : 'hiring-pack.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
-  if (followUps.length) {
-    lines.push('## Follow-up questions / exercises', ...followUps, '');
-  }
-
-  if (readingList.length) {
-    lines.push('', '## Recommended reading for the candidate', ...readingList);
-  }
-
-  if (notes) {
-    lines.push('', '## Interviewer notes', notes);
-  }
-
-  document.getElementById('output').value = lines.join('\n');
+/** Links from other tools can carry a name, a role, ratings and notes. */
+function seedFromUrl() {
+  const params = new URLSearchParams(location.search);
+  if (params.has('name')) el('candidateName').value = params.get('name');
+  if (params.has('role')) el('role').value = params.get('role');
+  if (params.has('notes')) el('notes').value = params.get('notes');
+  CATEGORIES.forEach(c => {
+    const v = Number(params.get(c.id));
+    if (Number.isInteger(v) && v >= 1 && v <= 5) el(c.id + 'Score').value = v;
+  });
 }
 
 function init() {
-  CATEGORIES.forEach(c => {
-    const input = document.getElementById(c.id + 'Score');
-    const val = document.getElementById(c.id + 'ScoreVal');
-    input.addEventListener('input', () => {
-      val.textContent = input.value;
-      buildPack();
-    });
+  ['candidateName', 'role', 'notes', ...CATEGORIES.flatMap(c => [c.id + 'Score', c.id + 'Evidence'])]
+    .forEach(id => el(id).addEventListener('input', render));
+  el('output').addEventListener('input', () => {
+    edited = el('output').value.trim() !== '';
+    render();
   });
-
-  ['candidateName', 'role', 'notes'].forEach(id => {
-    document.getElementById(id).addEventListener('input', buildPack);
-  });
-
-  document.getElementById('copyBtn').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(document.getElementById('output').value);
-      const btn = document.getElementById('copyBtn');
-      const orig = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(() => btn.textContent = orig, 1500);
-    } catch (e) {
-      alert('Unable to copy. Select the pack manually.');
-    }
-  });
-
-  document.getElementById('downloadBtn').addEventListener('click', () => {
-    const blob = new Blob([document.getElementById('output').value], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'hiring-pack.txt';
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-
-  // Seed from URL params
-  const params = new URLSearchParams(location.search);
-  if (params.has('name')) document.getElementById('candidateName').value = decodeURIComponent(params.get('name'));
-  if (params.has('role')) document.getElementById('role').value = decodeURIComponent(params.get('role'));
-  CATEGORIES.forEach(c => {
-    if (params.has(c.id)) {
-      const v = parseInt(params.get(c.id), 10);
-      if (v >= 1 && v <= 5) {
-        document.getElementById(c.id + 'Score').value = v;
-        document.getElementById(c.id + 'ScoreVal').textContent = v;
-      }
-    }
-  });
-  if (params.has('notes')) document.getElementById('notes').value = decodeURIComponent(params.get('notes'));
-
-  buildPack();
+  el('copyBtn').addEventListener('click', copyPack);
+  el('downloadBtn').addEventListener('click', downloadPack);
+  el('exampleBtn').addEventListener('click', showExample);
+  el('clearBtn').addEventListener('click', clearAll);
+  seedFromUrl();
+  render();
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
-}
+init();
