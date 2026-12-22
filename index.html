@@ -13,21 +13,21 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.neorgon.org; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.neorgon.org https://neorgon.goatcounter.com; connect-src 'self' https://neorgon.goatcounter.com https://cloudflareinsights.com; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Hiring Pack | Neorgon</title>
-  <meta name="description" content="Turn a Vibe Check scorecard into a hiring summary, resume bullets, follow-up questions, and reading list">
-  <meta property="og:title" content="Hiring Pack: From Scorecard to Decision">
-  <meta property="og:description" content="Turn a Vibe Check scorecard into a hiring summary, resume bullets, follow-up questions, and reading list">
+  <meta name="description" content="Turn interview ratings and the evidence behind them into an editable summary and follow-up questions">
+  <meta property="og:title" content="Hiring Pack: Interview Notes to Summary">
+  <meta property="og:description" content="Turn interview ratings and the evidence behind them into an editable summary and follow-up questions">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hiringpack.neorgon.com/">
   <meta property="og:site_name" content="Neorgon">
   <meta property="og:image" content="https://hiringpack.neorgon.com/og-preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Hiring Pack, from scorecard to decision">
+  <meta property="og:image:alt" content="Hiring Pack">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Hiring Pack: From Scorecard to Decision">
-  <meta name="twitter:description" content="Turn a Vibe Check scorecard into a hiring summary, resume bullets, follow-up questions, and reading list">
+  <meta name="twitter:title" content="Hiring Pack: Interview Notes to Summary">
+  <meta name="twitter:description" content="Turn interview ratings and the evidence behind them into an editable summary and follow-up questions">
   <meta name="twitter:image" content="https://hiringpack.neorgon.com/og-preview.jpg">
-  <meta name="twitter:image:alt" content="Hiring Pack, from scorecard to decision">
+  <meta name="twitter:image:alt" content="Hiring Pack">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://hiringpack.neorgon.com/">
   <meta name="theme-color" content="#040714">
@@ -37,7 +37,7 @@
     "@type": "WebApplication",
     "name": "Hiring Pack",
     "url": "https://hiringpack.neorgon.com/",
-    "description": "Turn a Vibe Check scorecard into a hiring summary, resume bullets, follow-up questions, and reading list",
+    "description": "Turn interview ratings and the evidence behind them into an editable summary and follow-up questions",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Any",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -64,7 +64,7 @@
         <img src="https://cdn.neorgon.org/v1.0.0/energon-classic-logo.png" class="header-logo-img" alt="" width="36" height="36">
         <div class="header-title-wrap">
         <h1>Hiring Pack</h1>
-        <div class="header-subtitle">From scorecard to decision</div>
+        <div class="header-subtitle">Interview notes to an editable summary</div>
         </div>
       </a>
     </div>
@@ -89,7 +89,15 @@
   </header>
 
   <main class="page">
-    <h2 class="form-title" id="scorecardTitle">Vibe Check scorecard</h2>
+    <div class="scorecard-head">
+      <h2 class="form-title" id="scorecardTitle">Interview scorecard</h2>
+      <button class="btn btn-secondary" id="exampleBtn" type="button">See a filled example</button>
+    </div>
+    <p class="data-note">Nothing you type is saved or sent. It is gone when you close this tab, so copy or download the pack to keep it.</p>
+    <div class="sample-banner" id="sampleBanner" role="status" hidden>
+      <span><strong>Example.</strong> An invented candidate, not a real assessment.</span>
+      <button class="btn btn-secondary" id="clearBtn" type="button">Clear and start mine</button>
+    </div>
     <section class="form-grid" aria-labelledby="scorecardTitle">
       <div class="form-card">
         <label for="candidateName">Candidate</label>
@@ -100,34 +108,52 @@
         <input type="text" id="role" placeholder="Senior Platform Engineer">
       </div>
 
-      <div class="form-card slider-card">
-        <label for="commScore">Communication & Clarity <span class="score-val" id="commScoreVal">3</span></label>
-        <input type="range" id="commScore" min="1" max="5" step="1" value="3">
+      <div class="form-card rating-card" data-category="comm">
+        <label for="commScore">Communication &amp; Clarity</label>
+        <p class="form-help" id="commHelp">Explains a decision so the listener could repeat it back.</p>
+        <select id="commScore" aria-describedby="commHelp"><option value="">Not rated</option><option value="1">1: Concern</option><option value="2">2: Below the bar</option><option value="3">3: Meets the bar</option><option value="4">4: Strong</option><option value="5">5: Excellent</option></select>
+        <label for="commEvidence">What they said or did</label>
+        <textarea id="commEvidence" rows="2"></textarea>
       </div>
-      <div class="form-card slider-card">
-        <label for="storyScore">Story Consistency <span class="score-val" id="storyScoreVal">3</span></label>
-        <input type="range" id="storyScore" min="1" max="5" step="1" value="3">
+      <div class="form-card rating-card" data-category="story">
+        <label for="storyScore">Story Consistency</label>
+        <p class="form-help" id="storyHelp">Dates, roles and details hold up when you return to them.</p>
+        <select id="storyScore" aria-describedby="storyHelp"><option value="">Not rated</option><option value="1">1: Concern</option><option value="2">2: Below the bar</option><option value="3">3: Meets the bar</option><option value="4">4: Strong</option><option value="5">5: Excellent</option></select>
+        <label for="storyEvidence">What they said or did</label>
+        <textarea id="storyEvidence" rows="2"></textarea>
       </div>
-      <div class="form-card slider-card">
-        <label for="techScore">Technical Credibility <span class="score-val" id="techScoreVal">3</span></label>
-        <input type="range" id="techScore" min="1" max="5" step="1" value="3">
+      <div class="form-card rating-card" data-category="tech">
+        <label for="techScore">Technical Credibility</label>
+        <p class="form-help" id="techHelp">Describes how something they used works, and where it failed.</p>
+        <select id="techScore" aria-describedby="techHelp"><option value="">Not rated</option><option value="1">1: Concern</option><option value="2">2: Below the bar</option><option value="3">3: Meets the bar</option><option value="4">4: Strong</option><option value="5">5: Excellent</option></select>
+        <label for="techEvidence">What they said or did</label>
+        <textarea id="techEvidence" rows="2"></textarea>
       </div>
-      <div class="form-card slider-card">
-        <label for="ownScore">Ownership & Accountability <span class="score-val" id="ownScoreVal">3</span></label>
-        <input type="range" id="ownScore" min="1" max="5" step="1" value="3">
+      <div class="form-card rating-card" data-category="own">
+        <label for="ownScore">Ownership &amp; Accountability</label>
+        <p class="form-help" id="ownHelp">Separates their own decisions from the team's, including a mistake.</p>
+        <select id="ownScore" aria-describedby="ownHelp"><option value="">Not rated</option><option value="1">1: Concern</option><option value="2">2: Below the bar</option><option value="3">3: Meets the bar</option><option value="4">4: Strong</option><option value="5">5: Excellent</option></select>
+        <label for="ownEvidence">What they said or did</label>
+        <textarea id="ownEvidence" rows="2"></textarea>
       </div>
-      <div class="form-card slider-card">
-        <label for="solveScore">Problem-Solving & Pressure <span class="score-val" id="solveScoreVal">3</span></label>
-        <input type="range" id="solveScore" min="1" max="5" step="1" value="3">
+      <div class="form-card rating-card" data-category="solve">
+        <label for="solveScore">Problem-Solving &amp; Pressure</label>
+        <p class="form-help" id="solveHelp">Changes approach when you change a constraint, and says why.</p>
+        <select id="solveScore" aria-describedby="solveHelp"><option value="">Not rated</option><option value="1">1: Concern</option><option value="2">2: Below the bar</option><option value="3">3: Meets the bar</option><option value="4">4: Strong</option><option value="5">5: Excellent</option></select>
+        <label for="solveEvidence">What they said or did</label>
+        <textarea id="solveEvidence" rows="2"></textarea>
       </div>
-      <div class="form-card slider-card">
-        <label for="vibeScore">The Vibe <span class="score-val" id="vibeScoreVal">3</span></label>
-        <input type="range" id="vibeScore" min="1" max="5" step="1" value="3">
+      <div class="form-card rating-card" data-category="vibe">
+        <label for="vibeScore">Working Together</label>
+        <p class="form-help" id="vibeHelp">Listens, asks questions, and disagrees with reasons.</p>
+        <select id="vibeScore" aria-describedby="vibeHelp"><option value="">Not rated</option><option value="1">1: Concern</option><option value="2">2: Below the bar</option><option value="3">3: Meets the bar</option><option value="4">4: Strong</option><option value="5">5: Excellent</option></select>
+        <label for="vibeEvidence">What they said or did</label>
+        <textarea id="vibeEvidence" rows="2"></textarea>
       </div>
 
       <div class="form-card full">
         <label for="notes">Notes from the interview</label>
-        <textarea id="notes" rows="5" placeholder="Strong on system design. Ownership claims need verification. Vibe was collaborative."></textarea>
+        <textarea id="notes" rows="5" placeholder="Anything that does not fit a category"></textarea>
       </div>
     </section>
 
@@ -139,7 +165,9 @@
           <button class="btn btn-primary" id="downloadBtn">Download</button>
         </div>
       </div>
-      <textarea id="output" class="output-text" rows="18" readonly aria-label="Generated hiring pack"></textarea>
+      <p class="output-status" id="outputStatus" role="status"></p>
+      <textarea id="output" class="output-text" rows="18" aria-label="Generated hiring pack, editable" aria-describedby="outputStatus outputLimits"></textarea>
+      <p class="data-note" id="outputLimits">The ratings are one interviewer's judgement, not a validated measure of a person. Read the evidence, compare notes with the other interviewers, and let a person make the decision.</p>
     </section>
 
     <section class="kit-explainer">
@@ -180,6 +208,6 @@
     <!-- /neo-fleet:more -->
   </footer>
 
-  <script src="js/app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
